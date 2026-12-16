@@ -21,3 +21,12 @@ CMake 将 config、urdf、launch 安装到包共享目录。Xacro 展开时按�
 | 多实例 | 同进程两台设备分别收发 | 核对端口绑定、数据归属和单独停用 |
 
 实机验证需要与现场工程匹配的设备配置。
+
+## 指定 Forward Open 模式
+
+```bash
+ros2 launch ethernet_ip_examples generic_io.launch.py forward_open_mode:=large
+ros2 run ethernet_ip_interface scanner device.yaml Connection1 standard
+```
+
+第二条仅离线检查并显示服务。独立入口语法为 `scanner DEVICE.yaml CONNECTION [IP_ADDRESS RPI_US] [auto|standard|large]`。提供地址和 RPI 后会联网发送全零输出，仅在允许该输出的台架运行。

@@ -38,7 +38,7 @@ if(BUILD_TESTING)
   target_link_libraries(loopback_client PRIVATE ${PROJECT_NAME})
   ament_add_test(loopback TIMEOUT 15 GENERATE_RESULT_FOR_RETURN_CODE_ZERO
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test/loopback.py"
-      "$<TARGET_FILE:loopback_client>" "${example}")
+      "$<TARGET_FILE:loopback_client>" "${example}" "$<TARGET_FILE:scanner>")
 endif()
 
 ament_package()

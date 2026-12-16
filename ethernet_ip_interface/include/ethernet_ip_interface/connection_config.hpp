@@ -7,6 +7,10 @@
 
 namespace ethernet_ip_interface
 {
+enum class ForwardOpenMode { Auto, Standard, Large };
+
+ForwardOpenMode parse_forward_open_mode(const std::string & mode);
+
 struct ConnectionConfig
 {
   std::string ip_address;
@@ -18,6 +22,8 @@ struct ConnectionConfig
   bool input_run_idle_header = false;
   bool output_run_idle_header = false;
 
+  ForwardOpenMode forward_open_mode = ForwardOpenMode::Auto;
+  bool uses_large_forward_open() const;
   void validate_layout() const;
 };
 

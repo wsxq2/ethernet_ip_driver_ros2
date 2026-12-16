@@ -161,8 +161,8 @@ def resolve_connection(entry, eds, assemblies):
             layout = {"size": size, "fields": []}
         else:
             raise ValueError(f"{direction}: missing Assembly size")
-        if not 1 <= layout["size"] <= (505 if header else 509):
-            raise ValueError(f"{direction}: unsupported Standard Forward Open size")
+        if not 1 <= layout["size"] <= 65535 - 2 - (4 if header else 0):
+            raise ValueError(f"{direction}: unsupported Large Forward Open size")
         if instance in assemblies and assemblies[instance] != layout:
             raise ValueError(f"Conflicting definitions for Assembly {instance}")
         assemblies[instance] = layout

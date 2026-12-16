@@ -74,3 +74,15 @@ def test_failure_preserves_existing_file(tmp_path):
     assert result.value.code != 0
     assert destination.read_text() == "original"
     assert len(list(tmp_path.iterdir())) == 2
+
+
+@pytest.mark.parametrize("assembly,instance,limit", [
+    ("Assem1", 100, 65529), ("Assem2", 101, 65533),
+])
+def test_large_size(document, assembly, instance, limit):
+    record = document["Assembly"][assembly]
+    record[2] = limit
+    assert convert(document)["assemblies"][instance]["size"] == limit
+    record[2] += 1
+    with pytest.raises(ValueError, match="Large Forward Open"):
+        convert(document)

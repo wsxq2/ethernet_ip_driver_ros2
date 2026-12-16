@@ -98,6 +98,11 @@ EthernetIpSystem::CallbackReturn EthernetIpSystem::on_configure(const State &)
     const auto & params = info_.hardware_parameters;
     auto config = ethernet_ip_interface::load_connection(
       params.at("device_config"), params.at("connection"));
+    if (params.contains("forward_open_mode")) {
+      config.forward_open_mode = ethernet_ip_interface::parse_forward_open_mode(
+        params.at("forward_open_mode"));
+      config.uses_large_forward_open();
+    }
     config.ip_address = params.at("ip_address");
     config.rpi = std::chrono::microseconds(parse<uint32_t>(params.at("rpi_us"), "rpi_us"));
     config.feedback_timeout = std::chrono::milliseconds(

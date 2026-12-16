@@ -15,3 +15,5 @@ ament_python 包，计划入口 eds_to_yaml device.eds device.yaml。模块 ethe
 同一实例的冲突定义、无法展开的路径引用及无法确定的连接长度均返回非零退出码，保留原输出文件。仅有 EDS 条目序号时不可将其直接当作实例号。手工补充的设备文件应与重新生成的文件分别保存。
 
 转换范围为固定长度、点对点、周期 Class 1 Exclusive Owner。跳过其它模式并记录警告。由 Assembly 类逻辑路径的两个连接点依次确定 output、input 实例。支持带填充的 8、16 和 32 位逻辑段，路径中的单字节 Param 引用取默认值。头格式支持 modeless 和 32 位 Run/Idle。无法识别的路径或头格式终止转换。
+
+EDS 转换按 [Large 长度字段](interface.md#forward-open-服务选择) 校验两个方向，不因超出标准服务范围而丢弃布局。YAML 不记录运行模式。EDS 容量规格不能证明设备支持某一服务或最大可用长度。

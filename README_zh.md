@@ -21,3 +21,5 @@ ros2 launch ethernet_ip_examples generic_io.launch.py device_config:=/tmp/device
 插件支持 GPIO、关节和传感器状态，字段可按同名或 `field` 映射，支持 scale 和 bias。整数命令逆转换后向零截断。新连接和未映射输出使用原始零。反馈失效时默认持续发送上次提交帧。在 hardware 中配置 `<param name="zero_output_on_timeout">true</param>` 可改为发送全零帧。恢复后使用当前命令，原命令可能再次生效。见[插件详细设计](docs/hardware.md)。
 
 [MIT 许可证](LICENSE)
+
+可选 URDF 参数 `forward_open_mode` 支持 `auto`（默认）、`standard` 和 `large`，见[示例](docs/examples.md)。

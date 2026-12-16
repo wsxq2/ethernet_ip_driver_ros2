@@ -83,13 +83,8 @@ AssemblyLayout parse_layout(const YAML::Node & assemblies, const YAML::Node & di
   return layout;
 }
 
-void check_layout(const AssemblyLayout & layout, bool header)
+void check_layout(const AssemblyLayout & layout)
 {
-  // Standard Forward Open has nine size bits including the Class 1 sequence.
-  const std::size_t max_size = 511 - 2 - (header ? 4 : 0);
-  if (layout.size == 0 || layout.size > max_size) {
-    throw std::invalid_argument("Unsupported Assembly size: " + std::to_string(layout.size));
-  }
   std::vector<uint8_t> occupied(layout.size);
   std::set<std::string> names;
   for (const auto & field : layout.fields) {
@@ -111,13 +106,45 @@ void check_layout(const AssemblyLayout & layout, bool header)
 }
 }  // namespace
 
+ForwardOpenMode parse_forward_open_mode(const std::string & mode)
+{
+  if (mode == "auto") {
+    return ForwardOpenMode::Auto;
+  } else if (mode == "standard") {
+    return ForwardOpenMode::Standard;
+  } else if (mode == "large") {
+    return ForwardOpenMode::Large;
+  }
+  throw std::invalid_argument("forward_open_mode must be auto, standard or large");
+}
+
+bool ConnectionConfig::uses_large_forward_open() const
+{
+  const auto needs_large = [this](std::size_t size, bool header, const std::string & direction) {
+    const std::size_t overhead = 2 + (header ? 4 : 0);
+    const bool standard = forward_open_mode == ForwardOpenMode::Standard;
+    const auto limit = (standard ? 511 : 65535) - overhead;
+    if (size == 0 || size > limit) {
+      throw std::invalid_argument(
+        direction + (standard ? " Standard" : " Large") +
+        " Forward Open requires Assembly size 1.." + std::to_string(limit) +
+        ", got " + std::to_string(size));
+    }
+    return size > 511 - overhead;
+  };
+  const bool o2t = needs_large(output.size, output_run_idle_header, "O2T");
+  const bool t2o = needs_large(input.size, input_run_idle_header, "T2O");
+  return forward_open_mode == ForwardOpenMode::Large || o2t || t2o;
+}
+
 void ConnectionConfig::validate_layout() const
 {
   if (path.empty() || path.size() > 510 || path.size() % 2 != 0) {
     throw std::invalid_argument("Connection path must contain 1 to 255 words");
   }
-  check_layout(input, input_run_idle_header);
-  check_layout(output, output_run_idle_header);
+  uses_large_forward_open();
+  check_layout(input);
+  check_layout(output);
 }
 
 ConnectionConfig load_connection(const std::filesystem::path & path, const std::string & key)

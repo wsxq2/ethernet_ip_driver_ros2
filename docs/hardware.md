@@ -45,3 +45,7 @@ flowchart LR
 - read() 无新帧时按时间戳判定，连接丢失时先清有效标志。底层异常在回调边界捕获，记录英文错误并返回 ERROR。
 - write() 逐字段编码，全部成功才提交。编码失败返回 ERROR，禁止提交半帧。首次连接和未映射字节使用原始零。反馈无效时，硬件参数 zero_output_on_timeout 默认 false，协议栈继续发送最后提交的完整帧。true 时提交全零帧。激活与恢复均保留控制器命令，反馈恢复后按当前命令编码。连接关闭后返回 ERROR，通过生命周期重新激活。
 - 同步模式随控制循环执行，detached 由硬件线程按 rw_rate 驱动。两者共用 read/write，内部不创建线程。先轮询后提交会引入到下次到期发送的等待，验证时分别记录轮询耗时与实际报文间隔。
+
+## 连接服务
+
+在 URDF 的 `<hardware>` 中可选填 `<param name="forward_open_mode">auto</param>`。省略时默认 auto。standard 只允许标准服务，large 强制 Large。配置阶段拒绝未知值及标准模式超长布局。详见[选择规则](interface.md#forward-open-服务选择)。

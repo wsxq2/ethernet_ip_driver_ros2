@@ -76,7 +76,7 @@ TEST(Config, RejectsInvalidDescriptions)
   const std::string sample((std::istreambuf_iterator<char>(file)), {});
   const std::pair<std::string, std::string> changes[] = {
     {"version: 1", "version: 2"}, {"version: 1", "version: 1\nversion: 1"},
-    {"assembly: 100", "assembly: 102"}, {"size: 7", "size: 506"},
+    {"assembly: 100", "assembly: 102"}, {"size: 7", "size: 65530"},
     {"0x20", "256"}, {"bit: 0", "bit: 8"}, {"offset: 5", "offset: 4"},
     {"offset: 5", "offset: 6"}, {"Counter", "Enable"}, {"type: REAL", "type: STRING"}};
   for (const auto & [from, to] : changes) {
@@ -85,6 +85,44 @@ TEST(Config, RejectsInvalidDescriptions)
     invalid.replace(invalid.find(from), from.size(), to);
     std::ofstream("invalid.yaml") << invalid;
     EXPECT_THROW(load_connection("invalid.yaml", "Connection1"), std::invalid_argument);
+  }
+}
+TEST(ConnectionConfig, DatagramLimits)
+{
+  auto config = load_connection(EXAMPLE_FILE, "Connection1");
+  config.ip_address = "127.0.0.1";
+  config.rpi = std::chrono::milliseconds(10);
+  config.feedback_timeout = std::chrono::milliseconds(40);
+  config.input.size = 8173;
+  EXPECT_THROW(Scanner{config}, std::invalid_argument);
+  config.input.size = 5;
+  config.output.size = 65484;
+  EXPECT_THROW(Scanner{config}, std::invalid_argument);
+}
+
+TEST(ConnectionConfig, ForwardOpenBoundaries)
+{
+  EXPECT_THROW(parse_forward_open_mode("invalid"), std::invalid_argument);
+  for (bool header : {false, true}) {
+    for (bool output : {false, true}) {
+      auto config = load_connection(EXAMPLE_FILE, "Connection1");
+      (output ? config.output_run_idle_header : config.input_run_idle_header) = header;
+      auto & size = output ? config.output.size : config.input.size;
+      size = header ? 505 : 509;
+      EXPECT_FALSE(config.uses_large_forward_open());
+      config.forward_open_mode = ForwardOpenMode::Large;
+      EXPECT_TRUE(config.uses_large_forward_open());
+      ++size;
+      config.forward_open_mode = ForwardOpenMode::Auto;
+      EXPECT_TRUE(config.uses_large_forward_open());
+      config.forward_open_mode = ForwardOpenMode::Standard;
+      EXPECT_THROW(config.validate_layout(), std::invalid_argument);
+      config.forward_open_mode = ForwardOpenMode::Auto;
+      size = header ? 65529 : 65533;
+      EXPECT_NO_THROW(config.validate_layout());
+      ++size;
+      EXPECT_THROW(config.validate_layout(), std::invalid_argument);
+    }
   }
 }
 }  // namespace ethernet_ip_interface

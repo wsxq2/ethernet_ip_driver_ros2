@@ -3,6 +3,7 @@
   <xacro:arg name="ip_address" default="192.0.2.10"/>
   <xacro:arg name="device_config" default="$(find ethernet_ip_examples)/config/generic_io.yaml"/>
   <xacro:arg name="is_async" default="true"/>
+  <xacro:arg name="forward_open_mode" default="auto"/>
   <link name="base_link"/>
   <ros2_control name="GenericIO" type="system" is_async="$(arg is_async)" rw_rate="500">
     <properties>
@@ -13,6 +14,7 @@
       <param name="ip_address">$(arg ip_address)</param>
       <param name="device_config">$(arg device_config)</param>
       <param name="connection">Connection1</param>
+      <param name="forward_open_mode">$(arg forward_open_mode)</param>
       <param name="rpi_us">10000</param>
       <param name="feedback_timeout_ms">40</param>
     </hardware>

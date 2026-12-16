@@ -16,6 +16,7 @@ def generate_launch_description():
     for name, default in (
         ("ip_address", "192.0.2.10"),
         ("device_config", PathJoinSubstitution([share, "config", "generic_io.yaml"])),
+        ("forward_open_mode", "auto"),
         ("is_async", "true"),
     ):
         arguments.append(DeclareLaunchArgument(name, default_value=default))

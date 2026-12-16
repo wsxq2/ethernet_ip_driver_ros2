@@ -2,6 +2,7 @@
 
 #include <ConnectionManager.h>
 #include <SessionInfo.h>
+#include <cip/connectionManager/NetworkConnectionParametersBuilder.h>
 #include <cip/connectionManager/NetworkConnectionParams.h>
 
 #include <algorithm>
@@ -37,12 +38,19 @@ struct Scanner::Impl
     params.originatorSerialNumber = std::random_device{}();
     params.o2tRealTimeFormat = config.output_run_idle_header;
     params.t2oRealTimeFormat = config.input_run_idle_header;
-    constexpr auto flags = NetworkConnectionParams::P2P | NetworkConnectionParams::SCHEDULED_PRIORITY;
-    params.o2tNetworkConnectionParams = flags | output_size;
-    params.t2oNetworkConnectionParams = flags | input.size();
+    const bool large = config.uses_large_forward_open();
+    using Builder = NetworkConnectionParametersBuilder;
+    // The builder ORs size bits. Start fresh for each direction.
+    // EIPScanner adds the sequence and optional Run/Idle header.
+    const auto network = [large](uint16_t size) {
+      return Builder(0, large).setConnectionType(Builder::P2P)
+             .setPriority(Builder::SCHEDULED).setConnectionSize(size).build();
+    };
+    params.o2tNetworkConnectionParams = network(output_size);
+    params.t2oNetworkConnectionParams = network(input.size());
     params.o2tRPI = params.t2oRPI = static_cast<uint32_t>(config.rpi.count());
     params.transportTypeTrigger = NetworkConnectionParams::CLASS1;
-    connection = manager.forwardOpen(session, params);
+    connection = manager.forwardOpen(session, params, large);
   }
 
   ~Impl()
@@ -65,6 +73,14 @@ Scanner::Scanner(const ConnectionConfig & config)
     config.feedback_timeout <= std::chrono::duration_cast<std::chrono::milliseconds>(config.rpi))
   {
     throw std::invalid_argument("Invalid address, RPI or feedback timeout");
+  }
+
+  // CPF occupies 18 bytes before the Class 1 sequence. EIPScanner receives 8192 bytes.
+  if (config.input.size + 20 + (config.input_run_idle_header ? 4 : 0) > 8192) {
+    throw std::invalid_argument("T2O datagram exceeds EIPScanner receive buffer");
+  }
+  if (config.output.size + 20 + (config.output_run_idle_header ? 4 : 0) > 65507) {
+    throw std::invalid_argument("O2T datagram exceeds IPv4 UDP payload limit");
   }
 
   // The completed Impl owns Forward Close even if callback registration fails.

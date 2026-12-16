@@ -10,8 +10,8 @@ using namespace std::chrono_literals;
 
 int main(int argc, char ** argv)
 {
-  if (argc != 3 && argc != 5) {
-    std::cerr << "Usage: scanner DEVICE.yaml CONNECTION [IP_ADDRESS RPI_US]\n"
+  if (argc < 3 || argc > 6) {
+    std::cerr << "Usage: scanner DEVICE.yaml CONNECTION [IP_ADDRESS RPI_US] [auto|standard|large]\n"
               << "With an address the scanner sends zero output and reads one sample.\n";
     return 2;
   }
@@ -20,7 +20,11 @@ int main(int argc, char ** argv)
     std::cout << "Output Assembly " << config.output.instance << ": " << config.output.size
               << " bytes, input Assembly " << config.input.instance << ": "
               << config.input.size << " bytes\n";
-    if (argc == 3) {
+    if (argc == 4 || argc == 6) {
+      config.forward_open_mode = ethernet_ip_interface::parse_forward_open_mode(argv[argc - 1]);
+    }
+    std::cout << (config.uses_large_forward_open() ? "Large (0x5B)" : "Standard (0x54)") << '\n';
+    if (argc <= 4) {
       return 0;
     }
 

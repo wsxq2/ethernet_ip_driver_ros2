@@ -49,3 +49,22 @@ stateDiagram-v2
 4. feedback_age_ms() 返回最近有效帧的年龄，首帧前为 NaN。connected() 表示本地连接管理器仍持有 Class 1 I/O 连接。显式通信的 TCP 会话关闭后，只要周期 I/O 连接仍存活，该值仍为 true。poll() 处理 I/O 超时后更新连接状态。feedback_valid() 要求已连接、最近帧正确且年龄未超过超时。input() 返回只读视图，下一次轮询可覆盖内容。该标志只反映通信时效。
 5. 首次发送前输出缓冲初始化为零。set_output(const std::vector<uint8_t>&) 检查长度，交给 setDataToSend 复制。后续轮询到期才发包。单线程串行调用。
 6. 析构停止轮询，守卫关闭有效连接，再释放管理器、会话。清理异常记录英文日志，析构不抛出。
+
+## Forward Open 服务选择
+
+`ConnectionConfig::uses_large_forward_open()` 分别计算 O2T 和 T2O 所需长度。每个方向计入 Assembly、2 B Class 1 序号及该方向启用的 4 B Run/Idle 头。两方向共用一种服务。
+
+| 模式 | 选择规则 | 网络参数 |
+|---|---|---|
+| auto（默认） | 两方向均 ≤ 511 B 用 0x54，任一超出用 0x5B | 随服务选择 |
+| standard | 仅 0x54，超限报告方向和允许范围 | 16 位，长度占 9 位 |
+| large | 强制 0x5B，包括小帧 | 32 位，长度占 16 位 |
+
+两方向独立创建固定长度、点对点、Scheduled 优先级的参数。向 EIPScanner 传入原始 Assembly 长度，由库加上序号和头。服务拒绝后激活失败，不自动切换服务。
+
+长度字段可编码的 Assembly 上限如下。运行时另检查 CPF 的 18 B 开销，当前 EIPScanner 接收缓冲区为 8192 B，IPv4 UDP 负载最大为 65507 B。设备和网络可能进一步限制长度。
+
+| Run/Idle | 标准 | Large |
+|---|---:|---:|
+| 无 | 509 | 65533 |
+| 有 | 505 | 65529 |

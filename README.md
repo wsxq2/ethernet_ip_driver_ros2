@@ -65,3 +65,5 @@ colcon test-result --verbose
 The local adapter test needs free TCP port 44818 and UDP port 2222. For offline builds,
 configure eipscanner_vendor with `-DFETCHCONTENT_SOURCE_DIR_EIPSCANNER=/absolute/path/to/EIPScanner`
 using the [pinned revision](docs/vendor.md). See [MIT license](LICENSE).
+
+Optional URDF parameter `forward_open_mode` accepts `auto` (default), `standard` or `large`. See [examples](docs/examples.md).

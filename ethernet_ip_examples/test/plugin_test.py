@@ -9,10 +9,10 @@ import tempfile
 from loopback import close_connection, open_connection, run_adapter, send_input
 
 
-def exchange(server, udp, client, zero):
+def exchange(server, udp, client, zero, large):
     for _ in range(2):
         with server.accept()[0] as stream:
-            open_connection(stream, udp)
+            open_connection(stream, udp, large=large)
             assert udp.recv(128)[-7:] == bytes(7)
             send_input(udp, 1, struct.pack("<Bf", 7, 250.0))
             previous = bytes.fromhex("01000020416400")
@@ -22,16 +22,16 @@ def exchange(server, udp, client, zero):
             assert udp.recv(128)[-7:] == bytes.fromhex("01000020416500")
             close_connection(stream)
     with server.accept()[0] as stream:
-        open_connection(stream, udp, reject=True)
+        open_connection(stream, udp, reject=True, large=large)
 
 
 with tempfile.TemporaryDirectory() as folder:
     urdf = Path(folder) / "test.urdf"
-    subprocess.run(["xacro", sys.argv[2], "is_async:=false", "ip_address:=127.0.0.1",
-                    "-o", urdf], check=True)
-    for zero in (False, True):
+    for mode, zero in (("auto", False), ("standard", True), ("large", False)):
+        subprocess.run(["xacro", sys.argv[2], "is_async:=false", "ip_address:=127.0.0.1",
+                        f"forward_open_mode:={mode}", "-o", urdf], check=True)
         if zero:
             urdf.write_text(urdf.read_text().replace(
                 "</hardware>", '<param name="zero_output_on_timeout">true</param></hardware>'
             ))
-        run_adapter([sys.argv[1], urdf], lambda *args: exchange(*args, zero))
+        run_adapter([sys.argv[1], urdf], lambda *args: exchange(*args, zero, mode == "large"))
