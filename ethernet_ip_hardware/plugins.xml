@@ -1,0 +1,7 @@
+<library path="ethernet_ip_hardware">
+  <class name="ethernet_ip_hardware/EthernetIpSystem"
+         type="ethernet_ip_hardware::EthernetIpSystem"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>Fixed-size Class 1 EtherNet/IP Scanner.</description>
+  </class>
+</library>

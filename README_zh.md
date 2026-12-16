@@ -6,4 +6,16 @@
 
 在 Ubuntu 24.04 安装 Jazzy、colcon 和 rosdep 后，按[构建步骤](README.md)展开示例。作为 Git 子模块使用时，在父工作空间根目录执行定向构建即可。
 
+## 示例
+
+```bash
+ros2 run ethernet_ip_tools eds_to_yaml ethernet_ip_examples/config/generic_io.eds /tmp/device.yaml
+ros2 run ethernet_ip_interface scanner /tmp/device.yaml Connection1
+ros2 launch ethernet_ip_examples generic_io.launch.py device_config:=/tmp/device.yaml
+```
+
+上述 Scanner 命令离线检查布局。额外传入 IP 和微秒 RPI 时会以全零输出建立连接，打印首帧反馈后退出。示例启动文件默认使用 detached 调度，将硬件配置为 inactive。同步模式加 `is_async:=false`。
+
+插件支持 GPIO、关节和传感器状态，字段可按同名或 `field` 映射，支持 scale 和 bias。首帧前、反馈失效及未映射输出采用原始零，激活及恢复时命令重置到 bias。使用前应核对设备是否适用此约定。见[插件详细设计](docs/hardware.md)。
+
 [MIT 许可证](LICENSE)

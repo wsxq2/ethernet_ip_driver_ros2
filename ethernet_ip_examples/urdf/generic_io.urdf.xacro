@@ -1,14 +1,17 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="generic_io">
+  <xacro:arg name="ip_address" default="192.0.2.10"/>
+  <xacro:arg name="device_config" default="$(find ethernet_ip_examples)/config/generic_io.yaml"/>
+  <xacro:arg name="is_async" default="true"/>
   <link name="base_link"/>
-  <ros2_control name="GenericIO" type="system" is_async="true" rw_rate="500">
+  <ros2_control name="GenericIO" type="system" is_async="$(arg is_async)" rw_rate="500">
     <properties>
       <async scheduling_policy="detached"/>
     </properties>
     <hardware>
       <plugin>ethernet_ip_hardware/EthernetIpSystem</plugin>
-      <param name="ip_address">192.0.2.10</param>
-      <param name="device_config">$(find ethernet_ip_examples)/config/generic_io.yaml</param>
+      <param name="ip_address">$(arg ip_address)</param>
+      <param name="device_config">$(arg device_config)</param>
       <param name="connection">Connection1</param>
       <param name="rpi_us">10000</param>
       <param name="feedback_timeout_ms">40</param>
@@ -23,6 +26,12 @@
       <state_interface name="actual_speed">
         <param name="field">ActualSpeed</param>
         <param name="scale">0.01</param>
+      </state_interface>
+      <state_interface name="connected">
+        <param name="source">driver</param>
+      </state_interface>
+      <state_interface name="feedback_age_ms">
+        <param name="source">driver</param>
       </state_interface>
       <state_interface name="feedback_valid">
         <param name="source">driver</param>

@@ -9,6 +9,10 @@ C++20 库。公开头文件放在 include/ethernet_ip_interface，源文件放�
 | connection_config | load_connection、ConnectionConfig | yaml-cpp 解析选中连接，保留两个方向的布局、头标志、路径和运行参数 |
 | scanner | Scanner | 独占会话与连接管理器，接收缓冲、单调时间戳、反馈超时 |
 
+## 独立调试入口
+
+examples/scanner.cpp 接收设备 YAML 与连接键，离线加载并报告双向长度。附带地址和 RPI 时建立连接，输出全零，按 RPI 的五分之一轮询。打印首个有效输入的字段值后退出，四个 RPI 内无有效输入返回失败。
+
 ## Field 与 AssemblyLayout
 
 | 类型 | 宽度 | 编解码 |

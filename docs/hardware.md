@@ -1,6 +1,6 @@
 # ethernet_ip_hardware 详细设计
 
-C++20。plugins.xml 计划注册 ethernet_ip_hardware/EthernetIpSystem，基类为 hardware_interface::SystemInterface。
+C++20。plugins.xml 注册 ethernet_ip_hardware/EthernetIpSystem，基类为 hardware_interface::SystemInterface。
 
 ## EthernetIpSystem
 
@@ -16,7 +16,7 @@ include/ethernet_ip_hardware/ethernet_ip_system.hpp 声明成员，src/ethernet_
 
 ## InterfaceBinding
 
-interface_binding.hpp 中的 StateBinding、CommandBinding 保存接口句柄、字段描述以及 scale、bias。按 gpio、joint、sensor 遍历，sensor 仅声明状态。命令查 output，状态查 input，field 省略时同名匹配。配置时拒绝缺失字段、重复写入同一位区间及无效缩放。周期内直接使用已解析的绑定。
+interface_binding.hpp 中的 StateBinding、CommandBinding 保存接口句柄、字段描述以及 scale、bias。按 gpio、joint、sensor 遍历 double 接口，sensor 仅声明状态。命令查 output，状态查 input，field 省略时同名匹配。配置时拒绝缺失字段、重复写入同一位区间及无效缩放。周期内直接使用已解析的绑定。
 
 | 方向 | 转换 |
 |---|---|
@@ -39,5 +39,5 @@ flowchart LR
 ```
 
 - read() 无新帧时按时间戳判定，连接丢失时先清有效标志。底层异常在回调边界捕获，记录英文错误并返回 ERROR。
-- write() 逐字段编码，全部成功才提交。编码失败返回 ERROR，禁止提交半帧。首帧前、反馈失效、未映射输出和恢复时旧命令的处理须按设备约定确认。离线示例使用零初值，实机输出策略待定。
+- write() 逐字段编码，全部成功才提交。编码失败返回 ERROR，禁止提交半帧。首版采用台架约定，首帧前、反馈失效及未映射字节使用原始零。激活及反馈从无效恢复时，将命令重置为 bias（原始零），之后由控制器重新写入。只适合确认该约定的设备。连接关闭后返回 ERROR，通过生命周期重新激活。
 - 同步模式随控制循环执行，detached 由硬件线程按 rw_rate 驱动。两者共用 read/write，内部不创建线程。先轮询后提交会引入到下次到期发送的等待，验证时分别记录轮询耗时与实际报文间隔。

@@ -22,6 +22,10 @@ install(TARGETS ${PROJECT_NAME} EXPORT export_interface LIBRARY DESTINATION lib)
 install(DIRECTORY include/ DESTINATION include)
 ament_export_targets(export_interface HAS_LIBRARY_TARGET)
 
+add_executable(scanner examples/scanner.cpp)
+target_link_libraries(scanner PRIVATE ${PROJECT_NAME})
+install(TARGETS scanner DESTINATION lib/${PROJECT_NAME})
+
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   find_package(Python3 REQUIRED COMPONENTS Interpreter)

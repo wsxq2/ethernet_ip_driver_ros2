@@ -9,6 +9,13 @@
   <exec_depend>ethernet_ip_hardware</exec_depend>
   <exec_depend>controller_manager</exec_depend>
   <exec_depend>xacro</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>ros2launch</exec_depend>
+  <test_depend>ament_cmake_test</test_depend>
+  <test_depend>hardware_interface</test_depend>
+  <test_depend>pluginlib</test_depend>
+  <test_depend>rclcpp</test_depend>
   <export>
     <build_type>ament_cmake</build_type>
   </export>

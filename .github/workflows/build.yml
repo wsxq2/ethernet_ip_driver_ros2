@@ -31,5 +31,7 @@ jobs:
           source /opt/ros/jazzy/setup.bash
           source install/setup.bash
           ros2 run ethernet_ip_tools eds_to_yaml ethernet_ip_examples/config/generic_io.eds /tmp/device.yaml
-          colcon test --packages-up-to ethernet_ip_interface ethernet_ip_tools --return-code-on-test-failure
+          ros2 run ethernet_ip_interface scanner /tmp/device.yaml Connection1
+          ros2 launch ethernet_ip_examples generic_io.launch.py --show-args
+          colcon test --packages-up-to ethernet_ip_driver_ros2 --return-code-on-test-failure
           colcon test-result --verbose

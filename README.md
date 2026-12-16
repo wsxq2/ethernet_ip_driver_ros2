@@ -20,6 +20,26 @@ xacro "$(ros2 pkg prefix --share ethernet_ip_examples)/urdf/generic_io.urdf.xacr
 
 The last command prints the example robot description offline.
 
+## ros2_control example
+
+```bash
+ros2 run ethernet_ip_interface scanner /tmp/device.yaml Connection1
+ros2 launch ethernet_ip_examples generic_io.launch.py device_config:=/tmp/device.yaml
+```
+
+The scanner command above checks the generated layout offline. Adding an IP address and RPI
+in microseconds opens an Exclusive Owner connection with zero output and prints one input sample.
+
+The launch file loads GenericIO **inactive** with detached scheduling. Use `is_async:=false`
+for synchronous operation. Override `ip_address` and adapt the [Xacro](ethernet_ip_examples/urdf/generic_io.urdf.xacro)
+to match the device. The plugin uses double interfaces for GPIOs, joints and sensor states.
+Fields bind by name or via `field`. State conversion is `raw * scale + bias`, commands use
+the inverse. Optional driver states are `connected`, `feedback_valid` and `feedback_age_ms`.
+
+The initial frame, unmapped outputs and invalid-feedback frames use raw zeros.
+On activation and feedback recovery the command handles reset to their bias.
+Use this policy only with matching device logic. A closed connection requires lifecycle recovery.
+
 ## C++ interface
 
 Use `find_package(ethernet_ip_interface REQUIRED)` and link
@@ -34,7 +54,7 @@ the first poll and call `poll()` often enough to service the requested interval.
 ## Tests
 
 ```bash
-colcon test --packages-up-to ethernet_ip_interface ethernet_ip_tools --return-code-on-test-failure
+colcon test --packages-up-to ethernet_ip_driver_ros2 --return-code-on-test-failure
 colcon test-result --verbose
 ```
 
