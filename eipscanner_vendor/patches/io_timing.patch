@@ -1,0 +1,61 @@
+--- a/src/IOConnection.cpp
++++ b/src/IOConnection.cpp
+@@ -4,4 +4,5 @@
+ 
+ #include "IOConnection.h"
++#include "io_timer.hpp"
+ #include "eip/CommonPacketItemFactory.h"
+ #include "eip/CommonPacket.h"
+@@ -30,5 +31,4 @@
+ 			, _t2o_timer{0}
+ 			, _connectionTimeoutMultiplier{0}
+-			, _connectionTimeoutCount{0}
+ 			, _o2tSequenceNumber{0}
+ 			, _t2oSequenceNumber{0}
+@@ -86,5 +86,5 @@
+ 				<< " bytes were received. Ignore this data.";
+ 		} else {
+-			_connectionTimeoutCount = 0;
++			_lastReceiveTime = std::chrono::steady_clock::now();
+ 			_receiveDataHandle(runtimeHeader, sequenceValueCount,
+ 							   ioData);
+@@ -94,10 +94,8 @@
+ 	bool IOConnection::notifyTick() {
+ 		auto now = std::chrono::steady_clock::now();
+-		auto sinceLastHandle =
+-			std::chrono::duration_cast<std::chrono::milliseconds>(now - _lastHandleTime);
+-
+-		auto periodInMicroS = sinceLastHandle.count() * 1000;
+-		_connectionTimeoutCount += periodInMicroS;
+-		if (_connectionTimeoutCount > _connectionTimeoutMultiplier * _t2oAPI) {
++		const auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(now - _lastHandleTime);
++		_lastHandleTime += elapsed;
++		const auto age = std::chrono::duration_cast<std::chrono::microseconds>(now - _lastReceiveTime);
++		if (uint64_t(age.count()) > uint64_t(_connectionTimeoutMultiplier) * _t2oAPI) {
+ 			Logger(LogLevel::WARNING) << "Connection SeriaNumber=" << _serialNumber << " is closed by timeout";
+ 			_closeHandle();
+@@ -105,8 +103,5 @@
+ 		}
+ 
+-		_lastHandleTime = now;
+-
+-		_o2tTimer += periodInMicroS;
+-		if (_o2tTimer >= _o2tAPI) {
++		if (sendDue(_o2tTimer, elapsed.count(), _o2tAPI)) {
+ 			_o2tSequenceNumber++;
+ 			CommonPacket commonPacket;
+@@ -125,5 +120,4 @@
+ 			}
+ 
+-			_o2tTimer = 0;
+ 			_sendDataHandle(_outputData);
+ 			if (_o2tFixedSize && _outputData.size() != _o2tDataSize)  {
+--- a/src/IOConnection.h
++++ b/src/IOConnection.h
+@@ -85,5 +85,5 @@
+ 
+ 		cip::CipUsint _connectionTimeoutMultiplier;
+-		cip::CipUdint _connectionTimeoutCount;
++		std::chrono::steady_clock::time_point _lastReceiveTime{std::chrono::steady_clock::now()};
+ 
+ 		cip::CipUdint _o2tSequenceNumber;

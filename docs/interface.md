@@ -42,6 +42,6 @@ stateDiagram-v2
 1. 构造函数只在初始化时借用配置。预分配接收区，创建 SessionInfo、ConnectionManager，按方向设置长度、RPI 和头格式。Forward Open 返回的弱引用须可锁定。
 2. 成功打开后立即由成员级 RAII 守卫接管 Forward Close，再注册回调。禁止复制和移动，保证回调捕获的 this 稳定。构造中途失败由已构造成员逆序释放。
 3. poll() 调用 handleConnections(0ms)。回调检查帧长，正确时覆盖输入区并更新 steady_clock 时间戳，错误时标记无效。一次轮询以最后处理的帧为准。零等待仍可能处理积包。
-4. connected() 检查连接存活。feedback_valid() 要求已连接、最近帧正确且年龄未超过超时。input() 返回只读视图，下一次轮询可覆盖内容。该标志只反映通信时效。
-5. set_output(const std::vector<uint8_t>&) 检查长度，交给 setDataToSend 复制。后续轮询到期才发包。单线程串行调用。
+4. feedback_age_ms() 返回最近有效帧的年龄，首帧前为 NaN。connected() 检查连接存活。feedback_valid() 要求已连接、最近帧正确且年龄未超过超时。input() 返回只读视图，下一次轮询可覆盖内容。该标志只反映通信时效。
+5. 首次发送前输出缓冲初始化为零。set_output(const std::vector<uint8_t>&) 检查长度，交给 setDataToSend 复制。后续轮询到期才发包。单线程串行调用。
 6. 析构停止轮询，守卫关闭有效连接，再释放管理器、会话。清理异常记录英文日志，析构不抛出。

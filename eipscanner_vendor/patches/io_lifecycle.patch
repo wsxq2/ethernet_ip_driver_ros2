@@ -1,0 +1,28 @@
+--- a/src/IOConnection.cpp
++++ b/src/IOConnection.cpp
+@@ -84,5 +84,6 @@
+ 			Logger(LogLevel::WARNING) << "Connection T2O_ID=" << _t2oNetworkConnectionId
+ 				<< " has fixed size " << _t2oDataSize << " bytes but " << ioData.size()
+-				<< " bytes were received. Ignore this data.";
++				<< " bytes were received.";
++			_receiveDataHandle(runtimeHeader, sequenceValueCount, ioData);
+ 		} else {
+ 			_lastReceiveTime = std::chrono::steady_clock::now();
+--- a/src/SessionInfo.cpp
++++ b/src/SessionInfo.cpp
+@@ -40,8 +40,12 @@
+ 
+ 	SessionInfo::~SessionInfo() {
+-		EncapsPacket packet = EncapsPacketFactory().createUnRegisterSessionPacket(_sessionHandle);
+-		_socket.Send(packet.pack());
+-		Logger(LogLevel::INFO) << "Unregistered session " << _sessionHandle;
++		try {
++			EncapsPacket packet = EncapsPacketFactory().createUnRegisterSessionPacket(_sessionHandle);
++			_socket.Send(packet.pack());
++			Logger(LogLevel::INFO) << "Unregistered session " << _sessionHandle;
++		} catch (const std::exception &error) {
++			Logger(LogLevel::WARNING) << "Unregister session failed: " << error.what();
++		}
+ 	}
+ 
+ 	EncapsPacket SessionInfo::sendAndReceive(const EncapsPacket& packet) const {

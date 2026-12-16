@@ -10,7 +10,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Install dependencies
         run: |
           source /opt/ros/jazzy/setup.bash
@@ -23,3 +23,8 @@ jobs:
           colcon build --packages-up-to ethernet_ip_driver_ros2
           source install/setup.bash
           xacro "$(ros2 pkg prefix --share ethernet_ip_examples)/urdf/generic_io.urdf.xacro" > /tmp/example.urdf
+      - name: Test timer, layouts and loopback communication
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon test --packages-up-to ethernet_ip_interface --return-code-on-test-failure
+          colcon test-result --verbose

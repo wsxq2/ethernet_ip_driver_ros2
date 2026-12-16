@@ -2,7 +2,7 @@
 
 ROS 2 Jazzy project for an EtherNet/IP Class 1 Scanner with ros2_control integration. [中文说明](README_zh.md) · [Detailed design (Chinese)](docs/README.md)
 
-**Stage 0.0.1** provides six buildable package skeletons and offline YAML/Xacro examples. The vendor library, Scanner, hardware plugin and EDS converter are planned for implementation.
+The C++20 library supports fixed-size point-to-point Class 1 I/O, device YAML v1 and scalar Assembly fields. The ros2_control plugin and EDS converter are still in development.
 
 From the repository root on Ubuntu 24.04 with ROS 2 Jazzy, colcon and rosdep installed:
 
@@ -14,4 +14,26 @@ source install/setup.bash
 xacro "$(ros2 pkg prefix --share ethernet_ip_examples)/urdf/generic_io.urdf.xacro"
 ```
 
-The last command prints the example robot description offline. See [MIT license](LICENSE).
+The last command prints the example robot description offline.
+
+## C++ interface
+
+Use `find_package(ethernet_ip_interface REQUIRED)` and link
+`ethernet_ip_interface::ethernet_ip_interface`. Include
+`<ethernet_ip_interface/scanner.hpp>`. Load the [device layout](ethernet_ip_examples/config/generic_io.yaml)
+with `ethernet_ip_interface::load_connection(path, "Connection1")`, then set
+`ip_address`, `rpi` (microseconds) and `feedback_timeout` (milliseconds, greater than the RPI).
+Constructing a Scanner opens the connection. Initial output is zero. Set the full output before
+the first poll and call `poll()` often enough to service the requested interval. Check
+`feedback_valid()` before decoding `input()`. Destruction closes the connection.
+
+## Tests
+
+```bash
+colcon test --packages-up-to ethernet_ip_interface --return-code-on-test-failure
+colcon test-result --verbose
+```
+
+The local adapter test needs free TCP port 44818 and UDP port 2222. For offline builds,
+configure eipscanner_vendor with `-DFETCHCONTENT_SOURCE_DIR_EIPSCANNER=/absolute/path/to/EIPScanner`
+using the [pinned revision](docs/vendor.md). See [MIT license](LICENSE).
