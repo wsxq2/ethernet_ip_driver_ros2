@@ -1,0 +1,25 @@
+name: Jazzy build
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          apt-get update
+          rosdep update --rosdistro jazzy
+          rosdep install --from-paths . --ignore-src -y
+      - name: Build and expand the example
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --packages-up-to ethernet_ip_driver_ros2
+          source install/setup.bash
+          xacro "$(ros2 pkg prefix --share ethernet_ip_examples)/urdf/generic_io.urdf.xacro" > /tmp/example.urdf

@@ -1,0 +1,22 @@
+# Synthetic layout for offline review.
+version: 1
+device:
+  product_name: Generic IO
+connections:
+  Connection1:
+    name: Exclusive Owner
+    path: [0x20, 0x04, 0x24, 0x01, 0x2C, 0x64, 0x2C, 0x65]
+    output: {assembly: 100, run_idle_header: true}
+    input: {assembly: 101, run_idle_header: false}
+assemblies:
+  100:
+    size: 7
+    fields:
+      - {name: Enable, type: BOOL, offset: 0, bit: 0}
+      - {name: TargetSpeed, type: REAL, offset: 1}
+      - {name: Counter, type: UINT, offset: 5}
+  101:
+    size: 5
+    fields:
+      - {name: Status, type: BYTE, offset: 0}
+      - {name: ActualSpeed, type: REAL, offset: 1}

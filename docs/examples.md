@@ -1,0 +1,21 @@
+# ethernet_ip_examples 详细设计
+
+| 文件 | 设计 |
+|---|---|
+| [generic_io.yaml](../ethernet_ip_examples/config/generic_io.yaml) | 合成连接、7 字节输出与 5 字节输入，覆盖按位字段和非对齐浮点 |
+| [generic_io.urdf.xacro](../ethernet_ip_examples/urdf/generic_io.urdf.xacro) | 展示同名绑定、别名、缩放、通信状态和 detached 调度 |
+
+CMake 将 config、urdf 安装到包共享目录。Xacro 展开时按包名定位 YAML。示例地址为文档地址。
+
+## 验收用例
+
+| 阶段 | 检查 | 预期 |
+|---|---|---|
+| 当前骨架 | 独立构建、安装后展开 Xacro、解析 YAML | 六包可发现，连接和方向引用存在，映射名称可解析 |
+| 编解码 | 零初始化后依次写 Enable=1、TargetSpeed=10、Counter=100 | 01 00 00 20 41 64 00 |
+| 状态映射 | ActualSpeed 原始值 250 | actual_speed 为 2.5 |
+| 生命周期 | 激活、停用、再次激活及拒绝连接 | 无遗留会话，失败可定位 |
+| 台架 | 分别使用同步与 detached，测量收发及超时 | 记录分位数、最大间隔、积包和断线恢复行为 |
+| 多实例 | 同进程两台设备分别收发 | 核对端口绑定、数据归属和单独停用 |
+
+实机验证需要与现场工程匹配的设备配置。

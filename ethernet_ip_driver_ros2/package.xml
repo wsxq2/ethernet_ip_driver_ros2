@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>ethernet_ip_driver_ros2</name>
+  <version>0.0.1</version>
+  <description>Metapackage for the ROS 2 EtherNet/IP driver.</description>
+  <maintainer email="32768282+wsxq2@users.noreply.github.com">wsxq2</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>ethernet_ip_hardware</exec_depend>
+  <exec_depend>ethernet_ip_tools</exec_depend>
+  <exec_depend>ethernet_ip_examples</exec_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

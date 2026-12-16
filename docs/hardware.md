@@ -1,0 +1,43 @@
+# ethernet_ip_hardware 详细设计
+
+C++20。plugins.xml 计划注册 ethernet_ip_hardware/EthernetIpSystem，基类为 hardware_interface::SystemInterface。
+
+## EthernetIpSystem
+
+include/ethernet_ip_hardware/ethernet_ip_system.hpp 声明成员，src/ethernet_ip_system.cpp 实现生命周期。完整 ConnectionConfig 按值保存，std::optional<Scanner> 原位构造，另持有绑定列表、输出区及诊断句柄。
+
+| 回调 | 动作 | 失败处理 |
+|---|---|---|
+| on_init | 调用基类，读取硬件描述 | 无法初始化返回 ERROR |
+| on_configure | 读取 device_config、connection、ip_address、rpi_us、feedback_timeout_ms，要求正 RPI 且超时大于 RPI。构建临时配置及绑定，成功再替换 | 捕获异常，记录参数位置，返回 ERROR |
+| on_activate | 重置有效标志和输出区，scanner_.emplace(config_) | 构造失败记录原因，返回 ERROR |
+| on_deactivate | 清除有效标志，reset 释放连接 | 保留配置供再次激活 |
+| on_cleanup、on_error、on_shutdown | 先释放连接，再释放绑定和配置，允许重复清理 | 清理过程记录错误 |
+
+## InterfaceBinding
+
+interface_binding.hpp 中的 StateBinding、CommandBinding 保存接口句柄、字段描述以及 scale、bias。按 gpio、joint、sensor 遍历，sensor 仅声明状态。命令查 output，状态查 input，field 省略时同名匹配。配置时拒绝缺失字段、重复写入同一位区间及无效缩放。周期内直接使用已解析的绑定。
+
+| 方向 | 转换 |
+|---|---|
+| 状态 | raw × scale + bias |
+| 命令 | (command − bias) / scale |
+
+scale 默认 1 且非零，bias 默认 0。source=driver 的状态接口独立绑定 connected、feedback_valid、feedback_age_ms。首帧前年龄为 NaN。
+
+## 周期与失效处理
+
+```mermaid
+flowchart LR
+  P[poll] --> V{反馈有效}
+  V -->|是| D[解码并更新状态]
+  V -->|否| I[保留上次状态值]
+  D --> S[更新诊断]
+  I --> S
+  S --> W[读取命令并编码]
+  W --> C[整帧提交]
+```
+
+- read() 无新帧时按时间戳判定，连接丢失时先清有效标志。底层异常在回调边界捕获，记录英文错误并返回 ERROR。
+- write() 逐字段编码，全部成功才提交。编码失败返回 ERROR，禁止提交半帧。首帧前、反馈失效、未映射输出和恢复时旧命令的处理须按设备约定确认。离线示例使用零初值，实机输出策略待定。
+- 同步模式随控制循环执行，detached 由硬件线程按 rw_rate 驱动。两者共用 read/write，内部不创建线程。先轮询后提交会引入到下次到期发送的等待，验证时分别记录轮询耗时与实际报文间隔。

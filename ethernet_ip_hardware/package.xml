@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>ethernet_ip_hardware</name>
+  <version>0.0.1</version>
+  <description>EtherNet/IP SystemInterface for ros2_control.</description>
+  <maintainer email="32768282+wsxq2@users.noreply.github.com">wsxq2</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>ethernet_ip_interface</depend>
+  <depend>hardware_interface</depend>
+  <depend>pluginlib</depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_lifecycle</depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
