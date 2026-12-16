@@ -1,0 +1,104 @@
+version: 1
+device:
+  vendor_name: Inovance
+  product_name: AM500 Series PLC EIP Adapter
+connections:
+  Connection1:
+    name: Inputs/Outputs Exclusive Owner
+    path:
+    - 32
+    - 4
+    - 36
+    - 120
+    - 44
+    - 100
+    - 44
+    - 110
+    output:
+      assembly: 100
+      run_idle_header: true
+    input:
+      assembly: 110
+      run_idle_header: false
+  Connection4:
+    name: Rack Connection
+    path:
+    - 32
+    - 4
+    - 44
+    - 100
+    - 44
+    - 110
+    output:
+      assembly: 100
+      run_idle_header: true
+    input:
+      assembly: 110
+      run_idle_header: false
+assemblies:
+  100:
+    size: 25
+    fields:
+    - name: Byte to slave
+      type: BYTE
+      offset: 0
+    - name: rxCode
+      type: BYTE
+      offset: 1
+    - name: rxMode
+      type: BYTE
+      offset: 2
+    - name: rxVel
+      type: REAL
+      offset: 3
+    - name: rxPos
+      type: REAL
+      offset: 7
+    - name: rxEffort
+      type: UDINT
+      offset: 11
+    - name: rxEp
+      type: DINT
+      offset: 15
+    - name: rxTEST_WORD
+      type: WORD
+      offset: 19
+    - name: rxTEST_INT
+      type: INT
+      offset: 21
+    - name: rxTEST_UINT
+      type: UINT
+      offset: 23
+  110:
+    size: 25
+    fields:
+    - name: Byte to master
+      type: BYTE
+      offset: 0
+    - name: TxCode
+      type: BYTE
+      offset: 1
+    - name: TxMode
+      type: BYTE
+      offset: 2
+    - name: Vel
+      type: REAL
+      offset: 3
+    - name: Pos
+      type: REAL
+      offset: 7
+    - name: Effort
+      type: UDINT
+      offset: 11
+    - name: Ep
+      type: DINT
+      offset: 15
+    - name: TEST_WORD
+      type: WORD
+      offset: 19
+    - name: TEST_INT
+      type: INT
+      offset: 21
+    - name: TEST_UINT
+      type: UINT
+      offset: 23
