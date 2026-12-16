@@ -1,6 +1,7 @@
 # Synthetic layout for offline review.
 version: 1
 device:
+  vendor_name: Example
   product_name: Generic IO
 connections:
   Connection1:

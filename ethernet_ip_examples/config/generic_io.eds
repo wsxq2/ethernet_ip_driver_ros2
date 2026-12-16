@@ -1,0 +1,37 @@
+[File]
+    DescText = "Synthetic I/O example";
+    CreateDate = 12-16-2026;
+    CreateTime = 12:00:00;
+    ModDate = 12-16-2026;
+    ModTime = 12:00:00;
+    Revision = 1.0;
+
+[Device]
+    VendCode = 0;
+    VendName = "Example";
+    ProdType = 12;
+    ProdTypeStr = "Communications Adapter";
+    ProdCode = 1;
+    MajRev = 1;
+    MinRev = 0;
+    ProdName = "Generic IO";
+
+[Device Classification]
+    Class1 = EtherNetIP;
+
+[Params]
+    Param1 = 0,,,0x0000,0xC1,1,"Enable","","",0,1,0,,,,,,,,,;
+    Param2 = 0,,,0x0000,0xCA,4,"TargetSpeed","","",,,,,,,,,,,,;
+    Param3 = 0,,,0x0000,0xC7,2,"Counter","","",,,,,,,,,,,,;
+    Param4 = 0,,,0x0000,0xD1,1,"Status","","",,,,,,,,,,,,;
+    Param5 = 0,,,0x0000,0xCA,4,"ActualSpeed","","",,,,,,,,,,,,;
+    Param6 = 0,,,0x0000,0xC6,1,"OutputPoint","","",1,255,100,,,,,,,,,;
+
+[Assembly]
+    Assem1 = "Output",,7,0x0000,,,1,Param1,7,,,Param2,,Param3;
+    Assem2 = "Input",,5,0x0000,,,,Param4,,Param5;
+
+[Connection Manager]
+    Connection1 = 0x04010002,0x44440405,
+        ,,Assem1,,,Assem2,,,,,
+        "Exclusive Owner","","20 04 24 01 2C [Param6] 2C 65";

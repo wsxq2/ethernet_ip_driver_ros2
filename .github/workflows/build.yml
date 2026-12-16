@@ -15,6 +15,9 @@ jobs:
         run: |
           source /opt/ros/jazzy/setup.bash
           apt-get update
+          apt-get install -y python3-pip
+          python3 -m pip install --target /tmp/eds-deps eds-pie==1.2.0
+          echo "PYTHONPATH=/tmp/eds-deps" >> "$GITHUB_ENV"
           rosdep update --rosdistro jazzy
           rosdep install --from-paths . --ignore-src -y
       - name: Build and expand the example
@@ -26,5 +29,7 @@ jobs:
       - name: Test timer, layouts and loopback communication
         run: |
           source /opt/ros/jazzy/setup.bash
-          colcon test --packages-up-to ethernet_ip_interface --return-code-on-test-failure
+          source install/setup.bash
+          ros2 run ethernet_ip_tools eds_to_yaml ethernet_ip_examples/config/generic_io.eds /tmp/device.yaml
+          colcon test --packages-up-to ethernet_ip_interface ethernet_ip_tools --return-code-on-test-failure
           colcon test-result --verbose

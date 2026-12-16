@@ -6,6 +6,7 @@
   <maintainer email="32768282+wsxq2@users.noreply.github.com">wsxq2</maintainer>
   <license>MIT</license>
   <exec_depend>python3-yaml</exec_depend>
+  <test_depend>python3-pytest</test_depend>
   <export>
     <build_type>ament_python</build_type>
   </export>

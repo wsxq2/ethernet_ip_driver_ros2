@@ -2,15 +2,19 @@
 
 ROS 2 Jazzy project for an EtherNet/IP Class 1 Scanner with ros2_control integration. [中文说明](README_zh.md) · [Detailed design (Chinese)](docs/README.md)
 
-The C++20 library supports fixed-size point-to-point Class 1 I/O, device YAML v1 and scalar Assembly fields. The ros2_control plugin and EDS converter are still in development.
+The C++20 library supports fixed-size point-to-point Class 1 I/O, device YAML v1 and scalar Assembly fields. The offline converter generates device YAML from EDS files.
 
 From the repository root on Ubuntu 24.04 with ROS 2 Jazzy, colcon and rosdep installed:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
+# Install python3-pip first if needed. Keep the parser outside the system environment.
+python3 -m pip install --target "$PWD/.venv/eds" eds-pie==1.2.0
+export PYTHONPATH="$PWD/.venv/eds:$PYTHONPATH"
 rosdep install --from-paths . --ignore-src -r -y
 colcon build --packages-up-to ethernet_ip_driver_ros2
 source install/setup.bash
+ros2 run ethernet_ip_tools eds_to_yaml ethernet_ip_examples/config/generic_io.eds /tmp/device.yaml
 xacro "$(ros2 pkg prefix --share ethernet_ip_examples)/urdf/generic_io.urdf.xacro"
 ```
 
@@ -30,7 +34,7 @@ the first poll and call `poll()` often enough to service the requested interval.
 ## Tests
 
 ```bash
-colcon test --packages-up-to ethernet_ip_interface --return-code-on-test-failure
+colcon test --packages-up-to ethernet_ip_interface ethernet_ip_tools --return-code-on-test-failure
 colcon test-result --verbose
 ```
 
