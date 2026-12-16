@@ -17,11 +17,16 @@
       <param name="feedback_timeout_ms">40</param>
     </hardware>
     <gpio name="io">
-      <command_interface name="Enable"/>
+      <command_interface name="Enable">
+        <param name="initial_value">0</param>
+      </command_interface>
       <command_interface name="target_speed">
+        <param name="initial_value">0</param>
         <param name="field">TargetSpeed</param>
       </command_interface>
-      <command_interface name="Counter"/>
+      <command_interface name="Counter">
+        <param name="initial_value">0</param>
+      </command_interface>
       <state_interface name="Status"/>
       <state_interface name="actual_speed">
         <param name="field">ActualSpeed</param>

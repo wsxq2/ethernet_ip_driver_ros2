@@ -38,7 +38,12 @@ TEST(Assembly, RangeAndBitPacking)
   EXPECT_TRUE(integer.encode(-2147483648.0, data));
   EXPECT_EQ(integer.decode(data), -2147483648.0);
   EXPECT_FALSE(integer.encode(2147483648.0, data));
-  EXPECT_FALSE(integer.encode(0.5, data));
+  EXPECT_TRUE(integer.encode(2.99, data));
+  EXPECT_EQ(integer.decode(data), 2);
+  EXPECT_TRUE(integer.encode(-2.99, data));
+  EXPECT_EQ(integer.decode(data), -2);
+  EXPECT_TRUE(integer.encode(0.5, data));
+  EXPECT_EQ(integer.decode(data), 0);
   EXPECT_FALSE(integer.encode(NAN, data));
   const Field real{"real", DataType::REAL, 0};
   EXPECT_FALSE(real.encode(std::numeric_limits<double>::max(), data));

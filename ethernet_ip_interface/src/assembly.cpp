@@ -78,9 +78,7 @@ bool Field::encode(double value, std::span<uint8_t> data) const
       return true;
     }
     if constexpr (std::is_integral_v<T>) {
-      if (value != std::trunc(value)) {
-        return false;
-      }
+      value = std::trunc(value);
     }
     if (value < std::numeric_limits<T>::lowest() || value > std::numeric_limits<T>::max()) {
       return false;

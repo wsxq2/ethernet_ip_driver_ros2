@@ -105,7 +105,12 @@ EthernetIpSystem::CallbackReturn EthernetIpSystem::on_configure(const State &)
     if (config.ip_address.empty() || config.rpi.count() == 0 || config.feedback_timeout <= config.rpi) {
       throw std::invalid_argument("Expected address and feedback timeout > RPI > 0");
     }
+    const auto zero = params.find("zero_output_on_timeout");
+    if (zero != params.end() && zero->second != "true" && zero->second != "false") {
+      throw std::invalid_argument("zero_output_on_timeout must be true or false");
+    }
     auto bindings = bind_interfaces(config);
+    zero_output_on_timeout_ = zero != params.end() && zero->second == "true";
     output_.assign(config.output.size, 0);
     config_ = std::move(config);
     bindings_ = std::move(bindings);
@@ -117,16 +122,6 @@ EthernetIpSystem::CallbackReturn EthernetIpSystem::on_configure(const State &)
     RCLCPP_ERROR(get_logger(), "Configuration failed: %s", error.what());
     return CallbackReturn::ERROR;
   }
-}
-
-bool EthernetIpSystem::reset_commands()
-{
-  for (const auto & binding : bindings_.outputs) {
-    if (!set_command(binding.handle, binding.bias, false)) {
-      return false;
-    }
-  }
-  return true;
 }
 
 void EthernetIpSystem::update_status(bool valid)
@@ -147,9 +142,6 @@ void EthernetIpSystem::update_status(bool valid)
 EthernetIpSystem::CallbackReturn EthernetIpSystem::on_activate(const State &)
 {
   try {
-    if (!reset_commands()) {
-      return CallbackReturn::ERROR;
-    }
     scanner_.emplace(config_);
     update_status(false);
     RCLCPP_INFO(get_logger(), "Opened EtherNet/IP connection to %s", config_.ip_address.c_str());
@@ -200,9 +192,6 @@ return_type EthernetIpSystem::read(const rclcpp::Time &, const rclcpp::Duration 
       return return_type::ERROR;
     }
     bool valid = scanner_->feedback_valid();
-    if (valid && !feedback_valid_) {
-      valid = reset_commands();
-    }
     if (valid) {
       for (const auto & binding : bindings_.inputs) {
         const double raw = binding.field.decode(scanner_->input());
@@ -224,6 +213,9 @@ return_type EthernetIpSystem::write(const rclcpp::Time &, const rclcpp::Duration
     return return_type::OK;
   }
   try {
+    if (!feedback_valid_ && !zero_output_on_timeout_) {
+      return return_type::OK;
+    }
     std::fill(output_.begin(), output_.end(), 0);
     if (feedback_valid_) {
       for (const auto & binding : bindings_.outputs) {

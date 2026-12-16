@@ -64,24 +64,38 @@ int main(int argc, char ** argv)
   const auto period = rclcpp::Duration::from_seconds(0.002);
   check(system->on_configure(state) == CallbackReturn::SUCCESS, "configure");
   for (int cycle = 0; cycle < 2; ++cycle) {
+    system->set_command("io/Enable", 1.0);
+    system->set_command("axis/velocity", 7.0);
+    system->set_command("io/Counter", 100.9);
     check(system->on_activate(state) == CallbackReturn::SUCCESS, "activate");
     check(system->get_state<double>("io/connected") == 1, "connected");
     check(std::isnan(system->get_state<double>("io/feedback_age_ms")), "initial age");
-    const auto deadline = std::chrono::steady_clock::now() + 1s;
-    while (system->get_state<double>("io/feedback_valid") == 0) {
-      check(std::chrono::steady_clock::now() < deadline, "feedback timeout");
-      check(system->read(now, period) == return_type::OK, "read");
-      check(system->write(now, period) == return_type::OK, "write");
-      std::this_thread::sleep_for(1ms);
-    }
+    const auto wait_for_input = [&] {
+      const auto deadline = std::chrono::steady_clock::now() + 1s;
+      while (system->get_state<double>("io/feedback_valid") == 0) {
+        check(std::chrono::steady_clock::now() < deadline, "feedback timeout");
+        check(system->read(now, period) == return_type::OK, "read");
+        check(system->write(now, period) == return_type::OK, "write");
+        std::this_thread::sleep_for(1ms);
+      }
+    };
+    wait_for_input();
     check(system->get_state<double>("io/Status") == 7, "status");
     check(system->get_state<double>("encoder/actual_speed") == 2.5, "scaled speed");
-    system->set_command("io/Enable", 1.0);
-    system->set_command("axis/velocity", 7.0);
-    system->set_command("io/Counter", 100.0);
     check(system->write(now, period) == return_type::OK, "submit");
     std::this_thread::sleep_for(110ms);
     check(system->read(now, period) == return_type::OK, "send");
+    std::this_thread::sleep_for(55ms);
+    check(system->read(now, period) == return_type::OK, "expire feedback");
+    check(system->get_state<double>("io/feedback_valid") == 0, "expired");
+    system->set_command("io/Counter", 101.0);
+    check(system->write(now, period) == return_type::OK, "timeout output");
+    std::this_thread::sleep_for(55ms);
+    check(system->read(now, period) == return_type::OK, "send timeout frame");
+    wait_for_input();
+    check(system->get_command<double>("io/Counter") == 101, "preserve command");
+    std::this_thread::sleep_for(110ms);
+    check(system->read(now, period) == return_type::OK, "send recovered frame");
     system->set_command("io/Counter", -1.0);
     check(system->write(now, period) == return_type::ERROR, "out of range");
     check(system->on_deactivate(state) == CallbackReturn::SUCCESS, "deactivate");

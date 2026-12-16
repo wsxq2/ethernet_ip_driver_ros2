@@ -28,12 +28,12 @@ public:
 private:
   Bindings bind_interfaces(const ethernet_ip_interface::ConnectionConfig & config);
   void update_status(bool valid);
-  bool reset_commands();
 
   ethernet_ip_interface::ConnectionConfig config_;
   std::optional<ethernet_ip_interface::Scanner> scanner_;
   Bindings bindings_;
   std::vector<uint8_t> output_;
+  bool zero_output_on_timeout_ = false;
   bool feedback_valid_ = false;
 };
 }  // namespace ethernet_ip_hardware

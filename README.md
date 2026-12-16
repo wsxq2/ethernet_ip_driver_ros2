@@ -36,9 +36,11 @@ to match the device. The plugin uses double interfaces for GPIOs, joints and sen
 Fields bind by name or via `field`. State conversion is `raw * scale + bias`, commands use
 the inverse. Optional driver states are `connected`, `feedback_valid` and `feedback_age_ms`.
 
-The initial frame, unmapped outputs and invalid-feedback frames use raw zeros.
-On activation and feedback recovery the command handles reset to their bias.
-Use this policy only with matching device logic. A closed connection requires lifecycle recovery.
+Integer commands truncate toward zero after inverse scaling. New connections and unmapped
+outputs start at raw zero. While feedback is invalid the stack repeats the last submitted
+frame by default. Set `<param name="zero_output_on_timeout">true</param>` in the hardware
+block to submit zero frames instead. Recovery uses the current command handles, so a
+previous command can resume. A closed connection requires lifecycle recovery.
 
 ## C++ interface
 
