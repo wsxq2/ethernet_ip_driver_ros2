@@ -23,7 +23,7 @@ interface_binding.hpp 中的 StateBinding、CommandBinding 保存接口句柄、
 | 状态 | raw × scale + bias |
 | 命令 | (command − bias) / scale |
 
-scale 默认 1 且非零，bias 默认 0。source=driver 的状态接口独立绑定 connected、feedback_valid、feedback_age_ms。首帧前年龄为 NaN。
+scale 默认 1 且非零，bias 默认 0。source=driver 的状态接口独立绑定 connected、feedback_valid、feedback_age_ms。connected 反映 Class 1 I/O 连接状态，显式 TCP 会话关闭后仍可为 1。判断周期反馈是否可用时读取 feedback_valid。首帧前年龄为 NaN。
 
 ## 周期与失效处理
 
