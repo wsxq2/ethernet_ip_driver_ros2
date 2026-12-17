@@ -38,6 +38,10 @@ to match the device. The plugin uses double interfaces for GPIOs, joints and sen
 Fields bind by name or via `field`. State conversion is `raw * scale + bias`, commands use
 the inverse. Optional driver states are `connected`, `feedback_valid` and `feedback_age_ms`.
 
+Mapped inputs default to NaN while feedback is invalid. Set
+`<param name="set_nan_on_loss">false</param>` to retain last values. This option leaves driver
+status and output handling unchanged.
+
 Integer commands truncate toward zero after inverse scaling. New connections and unmapped
 outputs start at raw zero. While feedback is invalid the stack repeats the last submitted
 frame by default. Set `<param name="zero_output_on_timeout">true</param>` in the hardware

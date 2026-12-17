@@ -18,7 +18,7 @@ ros2 launch ethernet_ip_examples generic_io.launch.py device_config:=/tmp/device
 
 上述 Scanner 命令离线检查布局。额外传入 IP 和微秒 RPI 时会以全零输出建立连接，打印首帧反馈后退出。示例启动文件默认使用 detached 调度，将硬件配置为 inactive。同步模式加 `is_async:=false`。
 
-插件支持 GPIO、关节和传感器状态，字段可按同名或 `field` 映射，支持 scale 和 bias。整数命令逆转换后向零截断。新连接和未映射输出使用原始零。反馈失效时默认持续发送上次提交帧。在 hardware 中配置 `<param name="zero_output_on_timeout">true</param>` 可改为发送全零帧。恢复后使用当前命令，原命令可能再次生效。见[插件详细设计](docs/hardware.md)。
+插件支持 GPIO、关节和传感器状态，字段可按同名或 `field` 映射，支持 scale 和 bias。整数命令逆转换后向零截断。新连接和未映射输出使用原始零。反馈无效时默认将输入映射置为 NaN，硬件参数 `set_nan_on_loss` 设为 false 时保留上次输入值，驱动诊断状态不受影响。反馈失效时默认持续发送上次提交帧。在 hardware 中配置 `<param name="zero_output_on_timeout">true</param>` 可改为发送全零帧。恢复后使用当前命令，原命令可能再次生效。见[插件详细设计](docs/hardware.md)。
 
 [MIT 许可证](LICENSE)
 

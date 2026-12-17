@@ -27,9 +27,16 @@ def exchange(server, udp, client, zero, large):
 
 with tempfile.TemporaryDirectory() as folder:
     urdf = Path(folder) / "test.urdf"
-    for mode, zero in (("auto", False), ("standard", True), ("large", False)):
+    for mode, zero, nan in (
+        ("auto", False, None), ("standard", True, "true"),
+        ("large", False, "false"), ("auto", True, "false"),
+    ):
         subprocess.run(["xacro", sys.argv[2], "is_async:=false", "ip_address:=127.0.0.1",
                         f"forward_open_mode:={mode}", "-o", urdf], check=True)
+        if nan is not None:
+            urdf.write_text(urdf.read_text().replace(
+                "</hardware>", f'<param name="set_nan_on_loss">{nan}</param></hardware>'
+            ))
         if zero:
             urdf.write_text(urdf.read_text().replace(
                 "</hardware>", '<param name="zero_output_on_timeout">true</param></hardware>'

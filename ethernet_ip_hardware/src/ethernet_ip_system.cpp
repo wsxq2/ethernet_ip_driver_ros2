@@ -110,12 +110,24 @@ EthernetIpSystem::CallbackReturn EthernetIpSystem::on_configure(const State &)
     if (config.ip_address.empty() || config.rpi.count() == 0 || config.feedback_timeout <= config.rpi) {
       throw std::invalid_argument("Expected address and feedback timeout > RPI > 0");
     }
-    const auto zero = params.find("zero_output_on_timeout");
-    if (zero != params.end() && zero->second != "true" && zero->second != "false") {
-      throw std::invalid_argument("zero_output_on_timeout must be true or false");
-    }
+    const auto flag = [&params](const std::string & name, bool fallback) {
+      const auto it = params.find(name);
+      if (it == params.end()) {
+        return fallback;
+      }
+      if (it->second == "false") {
+        return false;
+      }
+      if (it->second != "true") {
+        throw std::invalid_argument(name + " must be true or false");
+      }
+      return true;
+    };
+    const bool zero = flag("zero_output_on_timeout", false);
+    const bool nan_on_loss = flag("set_nan_on_loss", true);
     auto bindings = bind_interfaces(config);
-    zero_output_on_timeout_ = zero != params.end() && zero->second == "true";
+    zero_output_on_timeout_ = zero;
+    set_nan_on_loss_ = nan_on_loss;
     output_.assign(config.output.size, 0);
     config_ = std::move(config);
     bindings_ = std::move(bindings);
@@ -132,6 +144,11 @@ EthernetIpSystem::CallbackReturn EthernetIpSystem::on_configure(const State &)
 void EthernetIpSystem::update_status(bool valid)
 {
   feedback_valid_ = valid;
+  if (!valid && set_nan_on_loss_) {
+    for (const auto & binding : bindings_.inputs) {
+      set_state(binding.handle, std::numeric_limits<double>::quiet_NaN(), false);
+    }
+  }
   if (bindings_.connected) {
     set_state(bindings_.connected, scanner_ && scanner_->connected() ? 1.0 : 0.0, false);
   }

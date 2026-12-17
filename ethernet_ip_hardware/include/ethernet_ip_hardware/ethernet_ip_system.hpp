@@ -34,6 +34,7 @@ private:
   Bindings bindings_;
   std::vector<uint8_t> output_;
   bool zero_output_on_timeout_ = false;
+  bool set_nan_on_loss_ = true;
   bool feedback_valid_ = false;
 };
 }  // namespace ethernet_ip_hardware

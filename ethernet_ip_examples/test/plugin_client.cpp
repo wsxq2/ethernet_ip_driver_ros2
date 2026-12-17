@@ -34,6 +34,8 @@ int main(int argc, char ** argv)
 
   // Exercise all component groups with the same synthetic device.
   auto & info = params.hardware_info;
+  const auto setting = info.hardware_parameters.find("set_nan_on_loss");
+  const bool nan_on_loss = setting == info.hardware_parameters.end() || setting->second == "true";
   auto & gpio = info.gpios.at(0);
   hardware_interface::ComponentInfo joint;
   joint.name = "axis";
@@ -88,11 +90,19 @@ int main(int argc, char ** argv)
     std::this_thread::sleep_for(55ms);
     check(system->read(now, period) == return_type::OK, "expire feedback");
     check(system->get_state<double>("io/feedback_valid") == 0, "expired");
+    const double status = system->get_state<double>("io/Status");
+    const double speed = system->get_state<double>("encoder/actual_speed");
+    check(nan_on_loss ? std::isnan(status) : status == 7, "expired GPIO");
+    check(nan_on_loss ? std::isnan(speed) : speed == 2.5, "expired sensor");
+    check(system->get_state<double>("io/connected") == 1, "connected during timeout");
+    check(system->get_state<double>("io/feedback_age_ms") >= 150, "expired age");
     system->set_command("io/Counter", 101.0);
     check(system->write(now, period) == return_type::OK, "timeout output");
     std::this_thread::sleep_for(55ms);
     check(system->read(now, period) == return_type::OK, "send timeout frame");
     wait_for_input();
+    check(system->get_state<double>("io/Status") == 8, "recovered GPIO");
+    check(system->get_state<double>("encoder/actual_speed") == 2.5, "recovered sensor");
     check(system->get_command<double>("io/Counter") == 101, "preserve command");
     std::this_thread::sleep_for(110ms);
     check(system->read(now, period) == return_type::OK, "send recovered frame");
