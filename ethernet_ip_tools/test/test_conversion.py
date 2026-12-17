@@ -22,6 +22,20 @@ def test_eds_to_yaml(tmp_path):
     )
 
 
+def test_field_metadata(tmp_path):
+    source = tmp_path / "device.eds"
+    source.write_text(EDS.read_text().replace(
+        '"TargetSpeed","",""', '"TargetSpeed","m/s","底盘线速度，向前为正"'
+    ).replace('"Enable","",""', '"Enable","","使能"'), encoding="utf-8")
+    output = tmp_path / "device.yaml"
+    main([str(source), str(output)])
+    enable, speed, counter = yaml.safe_load(output.read_text())["assemblies"][100]["fields"]
+    assert enable["description"] == "使能" and "unit" not in enable
+    assert speed["unit"] == "m/s"
+    assert speed["description"] == "底盘线速度，向前为正"
+    assert "description" not in counter and "unit" not in counter
+
+
 def test_shared_layout_and_wide_point(document):
     connections = document["Connection Manager"]
     second = connections["Connection1"].copy()

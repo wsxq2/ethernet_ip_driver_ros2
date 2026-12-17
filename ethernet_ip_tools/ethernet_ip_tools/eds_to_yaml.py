@@ -125,6 +125,9 @@ def build_assembly(key, entry, params, size, instance):
             field["bit"] = bit
         elif bit or width != expected or param[5] not in ("", expected // 8):
             raise ValueError(f"{location}: invalid alignment or width for {data_type}")
+        for metadata_key, value in zip(("unit", "description"), param[7:9]):
+            if value and value.strip():
+                field[metadata_key] = value
         fields.append(field)
 
     if size is None:

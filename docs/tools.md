@@ -10,6 +10,8 @@ ament_python 包，计划入口 eds_to_yaml device.eds device.yaml。模块 ethe
 | convert | 解析结果 | 按实例号去重，输出 [设备 YAML v1](yaml.md) 字典 |
 | main | 输入输出路径 | 检查必要项，safe_dump 保留顺序和 Unicode，同目录临时文件写完后原子替换 |
 
+将 Param 的 Units 和 Help String 分别写入字段的 unit 和 description，省略空值。
+
 成员起始位除以 8 的商为 offset，余数为 bit。非 BOOL 标量要求字节对齐。已知宽度但无类型说明的成员仅推进游标并报告缺失。缺少全部字段且总长度明确时输出空列表。缺少宽度导致后续位置不确定时停止转换，报告原始条目及字段。
 
 同一实例的冲突定义、无法展开的路径引用及无法确定的连接长度均返回非零退出码，保留原输出文件。仅有 EDS 条目序号时不可将其直接当作实例号。手工补充的设备文件应与重新生成的文件分别保存。
